@@ -122,6 +122,29 @@
   color: black !important;
 }
 
+.thermal-58mm {
+  width: 58mm !important;
+  max-width: 58mm !important;
+  margin: 0 auto !important;
+  font-family: 'Courier New', monospace !important;
+  font-size: 9px !important;
+  line-height: 1.1 !important;
+  background: white !important;
+  color: black !important;
+}
+
+.a4-receipt {
+  width: 210mm !important;
+  max-width: 210mm !important;
+  margin: 0 auto !important;
+  font-family: Arial, sans-serif !important;
+  font-size: 14px !important;
+  line-height: 1.4 !important;
+  background: white !important;
+  color: black !important;
+  padding: 20mm !important;
+}
+
 /* Print Styles for Thermal Receipt */
 @media print {
   .no-print { 
@@ -157,6 +180,23 @@
     font-family: 'Courier New', monospace !important;
     font-size: 9pt !important;
     line-height: 1.1 !important;
+  }
+  
+  .thermal-58mm { 
+    width: 58mm !important;
+    max-width: 58mm !important;
+    padding: 6px !important;
+    font-size: 8pt !important;
+    line-height: 1.0 !important;
+  }
+  
+  .a4-receipt { 
+    width: 210mm !important;
+    max-width: 210mm !important;
+    padding: 20mm !important;
+    font-family: Arial, sans-serif !important;
+    font-size: 12pt !important;
+    line-height: 1.4 !important;
   }
   
   .container {

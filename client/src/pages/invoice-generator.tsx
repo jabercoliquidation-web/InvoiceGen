@@ -7,9 +7,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Building, Plus, Printer, Trash2, Receipt, File, Download } from "lucide-react";
+import { Building, Plus, Printer, Trash2, Receipt, File, Download, Settings } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import html2canvas from "html2canvas";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 // Form schemas
 const companyInfoSchema = z.object({
@@ -37,6 +39,8 @@ export default function InvoiceGenerator() {
   const [items, setItems] = useState<InvoiceItem[]>([]);
   const [invoiceDate, setInvoiceDate] = useState<string>("");
   const [invoiceNumber, setInvoiceNumber] = useState<string>("");
+  const [paperSize, setPaperSize] = useState<string>("80mm");
+  const [showPrintDialog, setShowPrintDialog] = useState<boolean>(false);
   const invoiceRef = useRef<HTMLDivElement>(null);
 
   // Company info form
@@ -113,10 +117,29 @@ export default function InvoiceGenerator() {
       return;
     }
     
+    setShowPrintDialog(true);
+  };
+
+  const handlePrint = () => {
+    // Apply the selected paper size to the invoice
+    if (invoiceRef.current) {
+      invoiceRef.current.className = invoiceRef.current.className.replace(/thermal-receipt|a4-receipt|thermal-58mm/, '');
+      
+      if (paperSize === "58mm") {
+        invoiceRef.current.classList.add("thermal-58mm");
+      } else if (paperSize === "a4") {
+        invoiceRef.current.classList.add("a4-receipt");
+      } else {
+        invoiceRef.current.classList.add("thermal-receipt");
+      }
+    }
+
     // Give a moment for the UI to update before printing
     setTimeout(() => {
       window.print();
-    }, 100);
+    }, 150);
+    
+    setShowPrintDialog(false);
     
     toast({
       title: "Printing Invoice",
@@ -410,6 +433,46 @@ export default function InvoiceGenerator() {
               <div className="mt-4 text-sm text-gray-600 text-center">
                 <p>Tip: Add items first, then use Print or Save as PDF options</p>
               </div>
+
+              {/* Print Dialog */}
+              <Dialog open={showPrintDialog} onOpenChange={setShowPrintDialog}>
+                <DialogContent className="sm:max-w-md">
+                  <DialogHeader>
+                    <DialogTitle>Choose Paper Size</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    <RadioGroup value={paperSize} onValueChange={setPaperSize}>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="58mm" id="58mm" />
+                        <Label htmlFor="58mm" className="text-sm">
+                          58mm - Thermal Receipt (5.8cm wide)
+                        </Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="80mm" id="80mm" />
+                        <Label htmlFor="80mm" className="text-sm">
+                          80mm - Standard Receipt (8cm wide)
+                        </Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="a4" id="a4" />
+                        <Label htmlFor="a4" className="text-sm">
+                          A4 - Standard Paper (21cm wide)
+                        </Label>
+                      </div>
+                    </RadioGroup>
+                    <div className="flex justify-end space-x-2 pt-4">
+                      <Button variant="outline" onClick={() => setShowPrintDialog(false)}>
+                        Cancel
+                      </Button>
+                      <Button onClick={handlePrint} className="bg-success hover:bg-green-600">
+                        <Printer className="mr-2 h-4 w-4" />
+                        Print
+                      </Button>
+                    </div>
+                  </div>
+                </DialogContent>
+              </Dialog>
             </CardContent>
           </Card>
         </div>
