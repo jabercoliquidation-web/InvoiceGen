@@ -41,6 +41,7 @@ export default function InvoiceGenerator() {
   const [invoiceNumber, setInvoiceNumber] = useState<string>("");
   const [paperSize, setPaperSize] = useState<string>("80mm");
   const [showPrintDialog, setShowPrintDialog] = useState<boolean>(false);
+  const [showPDFDialog, setShowPDFDialog] = useState<boolean>(false);
   const invoiceRef = useRef<HTMLDivElement>(null);
 
   // Company info form
@@ -232,7 +233,7 @@ export default function InvoiceGenerator() {
     });
   };
 
-  const downloadPDF = async () => {
+  const downloadPDF = () => {
     if (items.length === 0) {
       toast({
         title: "Cannot save PDF",
@@ -242,6 +243,10 @@ export default function InvoiceGenerator() {
       return;
     }
 
+    setShowPDFDialog(true);
+  };
+
+  const handlePDFDownload = async () => {
     if (!invoiceRef.current) return;
 
     toast({
@@ -249,14 +254,34 @@ export default function InvoiceGenerator() {
       description: "Please wait while we create your PDF...",
     });
 
+    // Apply the selected paper size temporarily
+    const originalClassName = invoiceRef.current.className;
+    invoiceRef.current.className = invoiceRef.current.className.replace(/thermal-receipt|a4-receipt|thermal-58mm/, '');
+    
+    if (paperSize === "58mm") {
+      invoiceRef.current.classList.add("thermal-58mm");
+    } else if (paperSize === "a4") {
+      invoiceRef.current.classList.add("a4-receipt");
+    } else {
+      invoiceRef.current.classList.add("thermal-receipt");
+    }
+
     try {
+      // Determine canvas width based on paper size
+      let canvasWidth = 302; // 80mm default
+      if (paperSize === "58mm") {
+        canvasWidth = 220; // 58mm in pixels at 96dpi
+      } else if (paperSize === "a4") {
+        canvasWidth = 794; // A4 width in pixels at 96dpi
+      }
+
       // Create canvas from the invoice element
       const canvas = await html2canvas(invoiceRef.current, {
         scale: 3,
         useCORS: true,
         allowTaint: true,
         backgroundColor: '#ffffff',
-        width: 302, // 80mm in pixels at 96dpi
+        width: canvasWidth,
         height: invoiceRef.current.scrollHeight,
       });
 
@@ -264,12 +289,12 @@ export default function InvoiceGenerator() {
       canvas.toBlob(async (blob) => {
         if (!blob) return;
 
-        // Create a link to download as PDF
+        // Create a link to download
         const link = document.createElement('a');
         const url = URL.createObjectURL(blob);
         
         link.href = url;
-        link.download = `invoice-${invoiceNumber}-${invoiceDate.split(' ')[0]}.png`;
+        link.download = `invoice-${invoiceNumber}-${paperSize}-${invoiceDate.split(' ')[0]}.png`;
         
         // Trigger download
         document.body.appendChild(link);
@@ -281,7 +306,7 @@ export default function InvoiceGenerator() {
 
         toast({
           title: "Invoice Downloaded",
-          description: "Invoice has been saved as an image file to your downloads.",
+          description: `Invoice has been saved as ${paperSize} format.`,
         });
       }, 'image/png', 1.0);
       
@@ -292,6 +317,10 @@ export default function InvoiceGenerator() {
         description: "Failed to generate PDF. Please try again.",
         variant: "destructive",
       });
+    } finally {
+      // Restore original className
+      invoiceRef.current.className = originalClassName;
+      setShowPDFDialog(false);
     }
   };
 
@@ -523,25 +552,25 @@ export default function InvoiceGenerator() {
               <Dialog open={showPrintDialog} onOpenChange={setShowPrintDialog}>
                 <DialogContent className="sm:max-w-md">
                   <DialogHeader>
-                    <DialogTitle>Choose Paper Size</DialogTitle>
+                    <DialogTitle>Choose Paper Size for Printing</DialogTitle>
                   </DialogHeader>
                   <div className="space-y-4">
                     <RadioGroup value={paperSize} onValueChange={setPaperSize}>
                       <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="58mm" id="58mm" />
-                        <Label htmlFor="58mm" className="text-sm">
+                        <RadioGroupItem value="58mm" id="print-58mm" />
+                        <Label htmlFor="print-58mm" className="text-sm">
                           58mm - Thermal Receipt (5.8cm wide)
                         </Label>
                       </div>
                       <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="80mm" id="80mm" />
-                        <Label htmlFor="80mm" className="text-sm">
+                        <RadioGroupItem value="80mm" id="print-80mm" />
+                        <Label htmlFor="print-80mm" className="text-sm">
                           80mm - Standard Receipt (8cm wide)
                         </Label>
                       </div>
                       <div className="flex items-center space-x-2">
-                        <RadioGroupItem value="a4" id="a4" />
-                        <Label htmlFor="a4" className="text-sm">
+                        <RadioGroupItem value="a4" id="print-a4" />
+                        <Label htmlFor="print-a4" className="text-sm">
                           A4 - Standard Paper (21cm wide)
                         </Label>
                       </div>
@@ -553,6 +582,46 @@ export default function InvoiceGenerator() {
                       <Button onClick={handlePrint} className="bg-success hover:bg-green-600">
                         <Printer className="mr-2 h-4 w-4" />
                         Print
+                      </Button>
+                    </div>
+                  </div>
+                </DialogContent>
+              </Dialog>
+
+              {/* PDF Dialog */}
+              <Dialog open={showPDFDialog} onOpenChange={setShowPDFDialog}>
+                <DialogContent className="sm:max-w-md">
+                  <DialogHeader>
+                    <DialogTitle>Choose Paper Size for PDF</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    <RadioGroup value={paperSize} onValueChange={setPaperSize}>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="58mm" id="pdf-58mm" />
+                        <Label htmlFor="pdf-58mm" className="text-sm">
+                          58mm - Thermal Receipt (5.8cm wide)
+                        </Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="80mm" id="pdf-80mm" />
+                        <Label htmlFor="pdf-80mm" className="text-sm">
+                          80mm - Standard Receipt (8cm wide)
+                        </Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="a4" id="pdf-a4" />
+                        <Label htmlFor="pdf-a4" className="text-sm">
+                          A4 - Standard Paper (21cm wide)
+                        </Label>
+                      </div>
+                    </RadioGroup>
+                    <div className="flex justify-end space-x-2 pt-4">
+                      <Button variant="outline" onClick={() => setShowPDFDialog(false)}>
+                        Cancel
+                      </Button>
+                      <Button onClick={handlePDFDownload} className="bg-blue-600 hover:bg-blue-700">
+                        <Download className="mr-2 h-4 w-4" />
+                        Save PDF
                       </Button>
                     </div>
                   </div>
