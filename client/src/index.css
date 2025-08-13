@@ -120,16 +120,27 @@
     display: block !important; 
   }
   
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  
   body { 
     font-size: 12pt; 
     background: white !important;
     color: black !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
   
   .invoice-container { 
     box-shadow: none !important; 
     border: none !important;
     background: white !important;
+    margin: 0 !important;
+    padding: 20px !important;
+    width: 100% !important;
+    max-width: none !important;
   }
   
   .container {
@@ -144,6 +155,27 @@
   
   .lg\:grid-cols-2 {
     grid-template-columns: none !important;
+  }
+  
+  /* Ensure all text is black for printing */
+  h1, h2, h3, h4, h5, h6, p, span, td, th {
+    color: black !important;
+  }
+  
+  /* Table styling for print */
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+  
+  th, td {
+    border: 1px solid #000 !important;
+    padding: 8px !important;
+  }
+  
+  /* Page break control */
+  .invoice-container {
+    page-break-inside: avoid !important;
   }
 }
 

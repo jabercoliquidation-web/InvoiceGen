@@ -111,7 +111,15 @@ export default function InvoiceGenerator() {
       return;
     }
     
-    window.print();
+    // Give a moment for the UI to update before printing
+    setTimeout(() => {
+      window.print();
+    }, 100);
+    
+    toast({
+      title: "Printing Invoice",
+      description: "Print dialog has been opened. Please select your printer.",
+    });
   };
 
   return (
@@ -206,7 +214,11 @@ export default function InvoiceGenerator() {
                             min="0" 
                             max="100"
                             {...field}
-                            onChange={(e) => field.onChange(parseFloat(e.target.value))}
+                            value={field.value || ""}
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              field.onChange(value === "" ? 0 : parseFloat(value) || 0);
+                            }}
                             placeholder="13.00" 
                           />
                         </FormControl>
@@ -255,7 +267,11 @@ export default function InvoiceGenerator() {
                               type="number" 
                               min="1"
                               {...field}
-                              onChange={(e) => field.onChange(parseInt(e.target.value))}
+                              value={field.value || ""}
+                              onChange={(e) => {
+                                const value = e.target.value;
+                                field.onChange(value === "" ? 1 : parseInt(value) || 1);
+                              }}
                               placeholder="1" 
                             />
                           </FormControl>
@@ -275,7 +291,11 @@ export default function InvoiceGenerator() {
                               step="0.01" 
                               min="0"
                               {...field}
-                              onChange={(e) => field.onChange(parseFloat(e.target.value))}
+                              value={field.value || ""}
+                              onChange={(e) => {
+                                const value = e.target.value;
+                                field.onChange(value === "" ? 0 : parseFloat(value) || 0);
+                              }}
                               placeholder="0.00" 
                             />
                           </FormControl>
@@ -301,14 +321,21 @@ export default function InvoiceGenerator() {
                 Invoice Actions
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Button onClick={printInvoice} className="bg-success hover:bg-green-600">
-                  <Printer className="mr-2 h-4 w-4" />
+                <Button 
+                  onClick={printInvoice} 
+                  className="bg-success hover:bg-green-600 text-lg py-3"
+                  size="lg"
+                >
+                  <Printer className="mr-2 h-5 w-5" />
                   Print Invoice
                 </Button>
-                <Button onClick={clearInvoice} variant="destructive">
-                  <Trash2 className="mr-2 h-4 w-4" />
+                <Button onClick={clearInvoice} variant="destructive" size="lg" className="text-lg py-3">
+                  <Trash2 className="mr-2 h-5 w-5" />
                   Clear All
                 </Button>
+              </div>
+              <div className="mt-4 text-sm text-gray-600 text-center">
+                <p>Tip: Add items first, then click "Print Invoice" to open print dialog</p>
               </div>
             </CardContent>
           </Card>
