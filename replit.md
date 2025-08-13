@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a modern full-stack web application for generating professional invoices. The application features a React-based frontend with a clean, professional interface and an Express.js backend with PostgreSQL database integration. The primary functionality centers around creating, customizing, and managing invoices with company information, itemized billing, tax calculations, and export capabilities.
+This is a modern full-stack web application for generating professional invoices with comprehensive database storage and management capabilities. The application features a React-based frontend with Arabic interface support, thermal printer compatibility, and an Express.js backend with PostgreSQL database integration. Key functionality includes creating invoices, automatic sequential invoice numbering, database storage with full CRUD operations, thermal printer support (58mm, 80mm, A4), print/PDF export with paper size selection, and invoice history management.
 
 ## User Preferences
 

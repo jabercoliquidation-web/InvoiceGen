@@ -7,11 +7,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Building, Plus, Printer, Trash2, Receipt, File, Download, Settings } from "lucide-react";
+import { Building, Plus, Printer, Trash2, Receipt, File, Download, Settings, Save, FileText } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 import html2canvas from "html2canvas";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import type { Invoice } from "@shared/schema";
 
 // Form schemas
 const companyInfoSchema = z.object({
@@ -36,13 +39,47 @@ type InvoiceItem = z.infer<typeof itemSchema> & {
 
 export default function InvoiceGenerator() {
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [items, setItems] = useState<InvoiceItem[]>([]);
   const [invoiceDate, setInvoiceDate] = useState<string>("");
   const [invoiceNumber, setInvoiceNumber] = useState<string>("");
   const [paperSize, setPaperSize] = useState<string>("80mm");
   const [showPrintDialog, setShowPrintDialog] = useState<boolean>(false);
   const [showPDFDialog, setShowPDFDialog] = useState<boolean>(false);
+  const [savedInvoiceId, setSavedInvoiceId] = useState<number | null>(null);
   const invoiceRef = useRef<HTMLDivElement>(null);
+
+  // Generate invoice number automatically
+  const { data: generatedInvoiceNumber } = useQuery({
+    queryKey: ['/api/generate-invoice-number'],
+    enabled: !invoiceNumber,
+  });
+
+  // Save invoice mutation
+  const saveInvoiceMutation = useMutation({
+    mutationFn: async (invoiceData: any) => {
+      return apiRequest('/api/invoices', {
+        method: 'POST',
+        body: JSON.stringify(invoiceData),
+      });
+    },
+    onSuccess: (savedInvoice) => {
+      setSavedInvoiceId(savedInvoice.id);
+      toast({
+        title: "Invoice Saved",
+        description: `Invoice ${savedInvoice.invoiceNumber} has been saved to database.`,
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/invoices'] });
+    },
+    onError: (error) => {
+      console.error('Error saving invoice:', error);
+      toast({
+        title: "Error",
+        description: "Failed to save invoice to database.",
+        variant: "destructive",
+      });
+    },
+  });
 
   // Company info form
   const companyForm = useForm<CompanyInfo>({
@@ -71,15 +108,24 @@ export default function InvoiceGenerator() {
   const tax = subtotal * (companyInfo.taxRate / 100);
   const total = subtotal + tax;
 
-  // Initialize invoice details
+  // Set invoice number automatically when generated
   useEffect(() => {
-    const now = new Date();
-    const formattedDate = now.toISOString().slice(0, 16).replace('T', ' ');
-    const invoiceNum = 'INV-' + Math.floor(Math.random() * 10000).toString().padStart(4, '0');
-    
-    setInvoiceDate(formattedDate);
-    setInvoiceNumber(invoiceNum);
-  }, []);
+    if (generatedInvoiceNumber?.invoiceNumber && !invoiceNumber) {
+      setInvoiceNumber(generatedInvoiceNumber.invoiceNumber);
+    }
+  }, [generatedInvoiceNumber, invoiceNumber]);
+
+  // Set current date
+  useEffect(() => {
+    if (!invoiceDate) {
+      const now = new Date();
+      const formattedDate = now.toLocaleDateString('ar-SA') + ' ' + now.toLocaleTimeString('ar-SA', { 
+        hour: '2-digit', 
+        minute: '2-digit' 
+      });
+      setInvoiceDate(formattedDate);
+    }
+  }, [invoiceDate]);
 
   const addItem = (data: z.infer<typeof itemSchema>) => {
     const lineTotal = data.quantity * data.price;
@@ -102,10 +148,46 @@ export default function InvoiceGenerator() {
     if (items.length === 0) return;
     
     setItems([]);
+    setSavedInvoiceId(null);
     toast({
       title: "Invoice cleared",
       description: "All items have been removed from the invoice.",
     });
+  };
+
+  const saveInvoice = () => {
+    if (items.length === 0) {
+      toast({
+        title: "Cannot save invoice",
+        description: "Please add at least one item before saving.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const invoiceData = {
+      invoiceNumber,
+      companyName: companyInfo.name,
+      companyAddress: companyInfo.address,
+      companyPhone: companyInfo.phone,
+      companyTax: companyInfo.website || "",
+      customerName: "",
+      customerAddress: "",
+      customerPhone: "",
+      invoiceDate,
+      items: items.map(item => ({
+        description: item.name,
+        quantity: item.quantity,
+        price: item.price,
+        total: item.lineTotal
+      })),
+      subtotal: subtotal.toString(),
+      taxRate: companyInfo.taxRate.toString(),
+      taxAmount: tax.toString(),
+      total: total.toString(),
+    };
+
+    saveInvoiceMutation.mutate(invoiceData);
   };
 
   const printInvoice = () => {
@@ -522,7 +604,16 @@ export default function InvoiceGenerator() {
                 <Receipt className="mr-2 text-primary h-6 w-6" />
                 Invoice Actions
               </h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <Button 
+                  onClick={saveInvoice} 
+                  disabled={saveInvoiceMutation.isPending}
+                  className="bg-green-600 hover:bg-green-700 text-lg py-3"
+                  size="lg"
+                >
+                  <Save className="mr-2 h-5 w-5" />
+                  {savedInvoiceId ? "Update" : "Save"} Invoice
+                </Button>
                 <Button 
                   onClick={printInvoice} 
                   className="bg-success hover:bg-green-600 text-lg py-3"
