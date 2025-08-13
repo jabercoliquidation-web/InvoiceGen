@@ -127,10 +127,11 @@
   max-width: 58mm !important;
   margin: 0 auto !important;
   font-family: 'Courier New', monospace !important;
-  font-size: 9px !important;
-  line-height: 1.1 !important;
+  font-size: 8px !important;
+  line-height: 1.0 !important;
   background: white !important;
   color: black !important;
+  padding: 2px !important;
 }
 
 .a4-receipt {
@@ -153,6 +154,17 @@
   
   .print-only { 
     display: block !important; 
+  }
+  
+  /* Hide page margins and headers/footers */
+  @page {
+    margin: 0 !important;
+    size: auto !important;
+  }
+  
+  /* Hide browser UI text */
+  html, body {
+    overflow: hidden !important;
   }
   
   * {
@@ -185,9 +197,18 @@
   .thermal-58mm { 
     width: 58mm !important;
     max-width: 58mm !important;
-    padding: 6px !important;
-    font-size: 8pt !important;
-    line-height: 1.0 !important;
+    padding: 2px !important;
+    font-size: 7pt !important;
+    line-height: 0.9 !important;
+    margin: 0 !important;
+  }
+  
+  .thermal-58mm .thermal-center {
+    text-align: center !important;
+  }
+  
+  .thermal-58mm .flex {
+    font-size: 6pt !important;
   }
   
   .a4-receipt { 

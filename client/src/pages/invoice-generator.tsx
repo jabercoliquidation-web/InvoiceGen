@@ -121,29 +121,114 @@ export default function InvoiceGenerator() {
   };
 
   const handlePrint = () => {
-    // Apply the selected paper size to the invoice
-    if (invoiceRef.current) {
-      invoiceRef.current.className = invoiceRef.current.className.replace(/thermal-receipt|a4-receipt|thermal-58mm/, '');
-      
-      if (paperSize === "58mm") {
-        invoiceRef.current.classList.add("thermal-58mm");
-      } else if (paperSize === "a4") {
-        invoiceRef.current.classList.add("a4-receipt");
-      } else {
-        invoiceRef.current.classList.add("thermal-receipt");
-      }
+    if (!invoiceRef.current) return;
+
+    // Create a new window for printing
+    const printWindow = window.open('', '_blank', 'width=400,height=600');
+    if (!printWindow) return;
+
+    // Get the invoice HTML content
+    const invoiceContent = invoiceRef.current.innerHTML;
+    
+    // Determine the CSS class based on paper size
+    let sizeClass = 'thermal-receipt';
+    let pageWidth = '80mm';
+    let fontSize = '11px';
+    
+    if (paperSize === "58mm") {
+      sizeClass = 'thermal-58mm';
+      pageWidth = '58mm';
+      fontSize = '8px';
+    } else if (paperSize === "a4") {
+      sizeClass = 'a4-receipt';
+      pageWidth = '210mm';
+      fontSize = '14px';
     }
 
-    // Give a moment for the UI to update before printing
-    setTimeout(() => {
-      window.print();
-    }, 150);
+    // Create print HTML with clean styling
+    const printHTML = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>Invoice</title>
+        <style>
+          * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+          }
+          body {
+            font-family: 'Courier New', monospace;
+            font-size: ${fontSize};
+            line-height: 1.2;
+            background: white;
+            color: black;
+            width: ${pageWidth};
+            margin: 0 auto;
+            padding: 4px;
+          }
+          @media print {
+            @page {
+              margin: 0;
+              size: ${pageWidth} auto;
+            }
+            body {
+              margin: 0;
+              padding: 2px;
+            }
+          }
+          .text-center { text-align: center; }
+          .text-right { text-align: right; }
+          .font-bold { font-weight: bold; }
+          .border-b { border-bottom: 1px solid #000; }
+          .border-t { border-top: 1px solid #000; }
+          .mb-1 { margin-bottom: 2px; }
+          .mb-2 { margin-bottom: 4px; }
+          .mb-3 { margin-bottom: 6px; }
+          .mb-4 { margin-bottom: 8px; }
+          .mt-1 { margin-top: 2px; }
+          .mt-3 { margin-top: 6px; }
+          .mt-4 { margin-top: 8px; }
+          .pb-1 { padding-bottom: 2px; }
+          .pb-2 { padding-bottom: 4px; }
+          .pb-3 { padding-bottom: 6px; }
+          .pt-2 { padding-top: 4px; }
+          .pt-3 { padding-top: 6px; }
+          .flex { display: flex; }
+          .justify-between { justify-content: space-between; }
+          .space-y-1 > * + * { margin-top: 2px; }
+          .text-xs { font-size: ${paperSize === '58mm' ? '6px' : paperSize === 'a4' ? '12px' : '9px'}; }
+          .text-sm { font-size: ${paperSize === '58mm' ? '7px' : paperSize === 'a4' ? '13px' : '10px'}; }
+          .text-lg { font-size: ${paperSize === '58mm' ? '9px' : paperSize === 'a4' ? '16px' : '12px'}; }
+          .w-1\\/2 { width: 50%; }
+          .w-1\\/6 { width: 16.666667%; }
+          .pr-1 { padding-right: 2px; }
+          .break-words { word-wrap: break-word; }
+        </style>
+      </head>
+      <body>
+        ${invoiceContent}
+        <script>
+          window.onload = function() {
+            window.print();
+            window.onafterprint = function() {
+              window.close();
+            };
+          };
+        </script>
+      </body>
+      </html>
+    `;
+
+    // Write the HTML to the new window
+    printWindow.document.write(printHTML);
+    printWindow.document.close();
     
     setShowPrintDialog(false);
     
     toast({
       title: "Printing Invoice",
-      description: "Print dialog has been opened. Please select your printer.",
+      description: "Print window has been opened with clean invoice layout.",
     });
   };
 
