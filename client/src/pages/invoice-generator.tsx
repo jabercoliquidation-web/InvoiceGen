@@ -115,15 +115,12 @@ export default function InvoiceGenerator() {
     }
   }, [generatedInvoiceNumber, invoiceNumber]);
 
-  // Set current date
+  // Set current date on component mount with Toronto timezone
   useEffect(() => {
     if (!invoiceDate) {
-      const now = new Date();
-      const formattedDate = now.toLocaleDateString('ar-SA') + ' ' + now.toLocaleTimeString('ar-SA', { 
-        hour: '2-digit', 
-        minute: '2-digit' 
-      });
-      setInvoiceDate(formattedDate);
+      const today = new Date();
+      const torontoDate = new Date(today.toLocaleString("en-US", {timeZone: "America/Toronto"}));
+      setInvoiceDate(torontoDate.toISOString().split('T')[0]);
     }
   }, [invoiceDate]);
 
@@ -134,10 +131,10 @@ export default function InvoiceGenerator() {
       id: Date.now().toString(),
       lineTotal,
     };
-    
+
     setItems(prev => [...prev, newItem]);
     itemForm.reset();
-    
+
     toast({
       title: "Item added",
       description: `${data.name} has been added to the invoice.`,
@@ -146,7 +143,7 @@ export default function InvoiceGenerator() {
 
   const clearInvoice = () => {
     if (items.length === 0) return;
-    
+
     setItems([]);
     setSavedInvoiceId(null);
     toast({
@@ -199,7 +196,7 @@ export default function InvoiceGenerator() {
       });
       return;
     }
-    
+
     setShowPrintDialog(true);
   };
 
@@ -212,12 +209,12 @@ export default function InvoiceGenerator() {
 
     // Get the invoice HTML content
     const invoiceContent = invoiceRef.current.innerHTML;
-    
+
     // Determine the CSS class based on paper size
     let sizeClass = 'thermal-receipt';
     let pageWidth = '80mm';
     let fontSize = '11px';
-    
+
     if (paperSize === "58mm") {
       sizeClass = 'thermal-58mm';
       pageWidth = '58mm';
@@ -306,9 +303,9 @@ export default function InvoiceGenerator() {
     // Write the HTML to the new window
     printWindow.document.write(printHTML);
     printWindow.document.close();
-    
+
     setShowPrintDialog(false);
-    
+
     toast({
       title: "Printing Invoice",
       description: "Print window has been opened with clean invoice layout.",
@@ -339,7 +336,7 @@ export default function InvoiceGenerator() {
     // Apply the selected paper size temporarily
     const originalClassName = invoiceRef.current.className;
     invoiceRef.current.className = invoiceRef.current.className.replace(/thermal-receipt|a4-receipt|thermal-58mm/, '');
-    
+
     if (paperSize === "58mm") {
       invoiceRef.current.classList.add("thermal-58mm");
     } else if (paperSize === "a4") {
@@ -374,15 +371,15 @@ export default function InvoiceGenerator() {
         // Create a link to download
         const link = document.createElement('a');
         const url = URL.createObjectURL(blob);
-        
+
         link.href = url;
         link.download = `invoice-${invoiceNumber}-${paperSize}-${invoiceDate.split(' ')[0]}.png`;
-        
+
         // Trigger download
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        
+
         // Clean up
         URL.revokeObjectURL(url);
 
@@ -391,7 +388,7 @@ export default function InvoiceGenerator() {
           description: `Invoice has been saved as ${paperSize} format.`,
         });
       }, 'image/png', 1.0);
-      
+
     } catch (error) {
       console.error('Error generating PDF:', error);
       toast({
@@ -418,10 +415,10 @@ export default function InvoiceGenerator() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        
+
         {/* Left Column - Invoice Form */}
         <div className="space-y-6 no-print">
-          
+
           {/* Company Information */}
           <Card className="border-gray-200">
             <CardContent className="p-6">
@@ -725,7 +722,7 @@ export default function InvoiceGenerator() {
         {/* Right Column - Invoice Preview */}
         <div ref={invoiceRef} className="bg-white rounded-xl shadow-lg border border-gray-200 invoice-container thermal-receipt">
           <div className="p-4">
-            
+
             {/* Invoice Header */}
             <div className="text-center mb-4 border-b border-gray-400 pb-3">
               <h1 className="text-lg font-bold text-gray-800 mb-1">{companyInfo.name}</h1>
@@ -739,7 +736,9 @@ export default function InvoiceGenerator() {
             {/* Invoice Meta Information */}
             <div className="mb-3 text-xs border-b border-gray-300 pb-2">
               <div className="flex justify-between">
-                <span>Date: {invoiceDate}</span>
+                <div className="text-sm text-gray-600">
+                  <strong>Date:</strong> {invoiceDate ? new Date(invoiceDate).toLocaleDateString('en-US', {timeZone: 'America/Toronto'}) : new Date().toLocaleDateString('en-US', {timeZone: 'America/Toronto'})}
+                </div>
               </div>
               <div className="flex justify-between">
                 <span>Invoice #: {invoiceNumber}</span>

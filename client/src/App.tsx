@@ -17,7 +17,7 @@ function Navigation() {
       <div className="max-w-7xl mx-auto px-6 py-4">
         <div className="flex justify-between items-center">
           <div className="flex items-center space-x-4">
-            <h1 className="text-xl font-bold text-gray-900">مولد الفواتير</h1>
+            <h1 className="text-xl font-bold text-gray-900">Invoice Generator</h1>
           </div>
           <div className="flex space-x-2">
             <Button
@@ -26,7 +26,7 @@ function Navigation() {
               className="flex items-center"
             >
               <Plus className="mr-2 h-4 w-4" />
-              إنشاء فاتورة
+              Create Invoice
             </Button>
             <Button
               variant={location === "/invoices" ? "default" : "outline"}
@@ -34,7 +34,7 @@ function Navigation() {
               className="flex items-center"
             >
               <FileText className="mr-2 h-4 w-4" />
-              عرض الفواتير
+              View Invoices
             </Button>
           </div>
         </div>
