@@ -40,7 +40,11 @@ export const insertInvoiceSchema = createInsertSchema(invoices, {
     quantity: z.number(),
     price: z.number(),
     total: z.number()
-  }))
+  })),
+  subtotal: z.string(),
+  taxRate: z.string(), 
+  taxAmount: z.string(),
+  total: z.string()
 }).omit({ 
   id: true, 
   createdAt: true, 

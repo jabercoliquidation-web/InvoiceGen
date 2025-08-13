@@ -49,6 +49,13 @@ export default function InvoiceGenerator() {
   const [savedInvoiceId, setSavedInvoiceId] = useState<number | null>(null);
   const invoiceRef = useRef<HTMLDivElement>(null);
 
+  // Dummy customer data for now, will be replaced with actual form later
+  const customer = {
+    name: "John Doe",
+    address: "123 Main St, Anytown, USA",
+    phone: "555-123-4567",
+  };
+
   // Generate invoice number automatically
   const { data: generatedInvoiceNumber } = useQuery({
     queryKey: ['/api/generate-invoice-number'],
@@ -152,26 +159,26 @@ export default function InvoiceGenerator() {
     });
   };
 
-  const saveInvoice = () => {
+  const saveInvoice = async () => {
     if (items.length === 0) {
       toast({
-        title: "Cannot save invoice",
-        description: "Please add at least one item before saving.",
+        title: "Error",
+        description: "Please add at least one item to the invoice.",
         variant: "destructive",
       });
       return;
     }
 
     const invoiceData = {
-      invoiceNumber,
+      invoiceNumber: invoiceNumber || `INV-${Date.now()}`,
       companyName: companyInfo.name,
       companyAddress: companyInfo.address,
       companyPhone: companyInfo.phone,
-      companyTax: companyInfo.website || "",
-      customerName: "",
-      customerAddress: "",
-      customerPhone: "",
-      invoiceDate,
+      companyTax: "", // Add tax info if needed
+      customerName: customer.name,
+      customerAddress: customer.address,
+      customerPhone: customer.phone,
+      invoiceDate: new Date().toISOString().split('T')[0],
       items: items.map(item => ({
         description: item.name,
         quantity: item.quantity,
@@ -280,7 +287,7 @@ export default function InvoiceGenerator() {
           .text-xs { font-size: ${paperSize === '58mm' ? '6px' : paperSize === 'a4' ? '12px' : '9px'}; }
           .text-sm { font-size: ${paperSize === '58mm' ? '7px' : paperSize === 'a4' ? '13px' : '10px'}; }
           .text-lg { font-size: ${paperSize === '58mm' ? '9px' : paperSize === 'a4' ? '16px' : '12px'}; }
-          .w-1\\/2 { width: 50%; }
+          .w-1\/2 { width: 50%; }
           .w-1\\/6 { width: 16.666667%; }
           .pr-1 { padding-right: 2px; }
           .break-words { word-wrap: break-word; }
@@ -489,10 +496,10 @@ export default function InvoiceGenerator() {
                       <FormItem>
                         <FormLabel>Tax Rate (%)</FormLabel>
                         <FormControl>
-                          <Input 
-                            type="number" 
-                            step="0.01" 
-                            min="0" 
+                          <Input
+                            type="number"
+                            step="0.01"
+                            min="0"
                             max="100"
                             {...field}
                             value={field.value || ""}
@@ -500,7 +507,7 @@ export default function InvoiceGenerator() {
                               const value = e.target.value;
                               field.onChange(value === "" ? 0 : parseFloat(value) || 0);
                             }}
-                            placeholder="13.00" 
+                            placeholder="13.00"
                           />
                         </FormControl>
                         <FormMessage />
@@ -544,8 +551,8 @@ export default function InvoiceGenerator() {
                         <FormItem>
                           <FormLabel>Quantity</FormLabel>
                           <FormControl>
-                            <Input 
-                              type="number" 
+                            <Input
+                              type="number"
                               min="1"
                               {...field}
                               value={field.value || ""}
@@ -553,7 +560,7 @@ export default function InvoiceGenerator() {
                                 const value = e.target.value;
                                 field.onChange(value === "" ? 1 : parseInt(value) || 1);
                               }}
-                              placeholder="1" 
+                              placeholder="1"
                             />
                           </FormControl>
                           <FormMessage />
@@ -567,9 +574,9 @@ export default function InvoiceGenerator() {
                         <FormItem>
                           <FormLabel>Unit Price (CAD)</FormLabel>
                           <FormControl>
-                            <Input 
-                              type="number" 
-                              step="0.01" 
+                            <Input
+                              type="number"
+                              step="0.01"
                               min="0"
                               {...field}
                               value={field.value || ""}
@@ -577,7 +584,7 @@ export default function InvoiceGenerator() {
                                 const value = e.target.value;
                                 field.onChange(value === "" ? 0 : parseFloat(value) || 0);
                               }}
-                              placeholder="0.00" 
+                              placeholder="0.00"
                             />
                           </FormControl>
                           <FormMessage />
@@ -602,8 +609,8 @@ export default function InvoiceGenerator() {
                 Invoice Actions
               </h2>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <Button 
-                  onClick={saveInvoice} 
+                <Button
+                  onClick={saveInvoice}
                   disabled={saveInvoiceMutation.isPending}
                   className="bg-green-600 hover:bg-green-700 text-lg py-3"
                   size="lg"
@@ -611,16 +618,16 @@ export default function InvoiceGenerator() {
                   <Save className="mr-2 h-5 w-5" />
                   {savedInvoiceId ? "Update" : "Save"} Invoice
                 </Button>
-                <Button 
-                  onClick={printInvoice} 
+                <Button
+                  onClick={printInvoice}
                   className="bg-success hover:bg-green-600 text-lg py-3"
                   size="lg"
                 >
                   <Printer className="mr-2 h-5 w-5" />
                   Print Invoice
                 </Button>
-                <Button 
-                  onClick={downloadPDF} 
+                <Button
+                  onClick={downloadPDF}
                   className="bg-blue-600 hover:bg-blue-700 text-lg py-3"
                   size="lg"
                 >

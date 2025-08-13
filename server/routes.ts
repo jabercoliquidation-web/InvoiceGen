@@ -24,12 +24,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Invoice routes
   app.post("/api/invoices", async (req, res) => {
     try {
+      console.log("Received invoice data:", req.body);
       const invoiceData = insertInvoiceSchema.parse(req.body);
+      console.log("Parsed invoice data:", invoiceData);
       const invoice = await storage.createInvoice(invoiceData);
       res.json(invoice);
     } catch (error) {
       console.error("Error creating invoice:", error);
-      res.status(400).json({ error: "Invalid invoice data" });
+      if (error instanceof Error) {
+        console.error("Error message:", error.message);
+        console.error("Error stack:", error.stack);
+      }
+      res.status(400).json({ 
+        error: "Invalid invoice data", 
+        details: error instanceof Error ? error.message : "Unknown error"
+      });
     }
   });
 
