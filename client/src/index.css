@@ -110,7 +110,19 @@
   }
 }
 
-/* Print Styles */
+/* Receipt/Thermal Printer Styles */
+.thermal-receipt {
+  width: 80mm !important;
+  max-width: 80mm !important;
+  margin: 0 auto !important;
+  font-family: 'Courier New', monospace !important;
+  font-size: 11px !important;
+  line-height: 1.2 !important;
+  background: white !important;
+  color: black !important;
+}
+
+/* Print Styles for Thermal Receipt */
 @media print {
   .no-print { 
     display: none !important; 
@@ -126,7 +138,7 @@
   }
   
   body { 
-    font-size: 12pt; 
+    font-size: 10pt !important;
     background: white !important;
     color: black !important;
     margin: 0 !important;
@@ -137,10 +149,14 @@
     box-shadow: none !important; 
     border: none !important;
     background: white !important;
-    margin: 0 !important;
-    padding: 20px !important;
-    width: 100% !important;
-    max-width: none !important;
+    margin: 0 auto !important;
+    padding: 8px !important;
+    width: 80mm !important;
+    max-width: 80mm !important;
+    min-height: auto !important;
+    font-family: 'Courier New', monospace !important;
+    font-size: 9pt !important;
+    line-height: 1.1 !important;
   }
   
   .container {
@@ -160,17 +176,34 @@
   /* Ensure all text is black for printing */
   h1, h2, h3, h4, h5, h6, p, span, td, th {
     color: black !important;
+    font-family: 'Courier New', monospace !important;
   }
   
-  /* Table styling for print */
+  /* Table styling for thermal receipt */
   table {
     width: 100% !important;
     border-collapse: collapse !important;
+    font-size: 8pt !important;
   }
   
   th, td {
-    border: 1px solid #000 !important;
-    padding: 8px !important;
+    border: none !important;
+    padding: 1px 2px !important;
+    text-align: left !important;
+  }
+  
+  th {
+    border-bottom: 1px solid #000 !important;
+    font-weight: bold !important;
+  }
+  
+  /* Text alignment for thermal receipt */
+  .thermal-center {
+    text-align: center !important;
+  }
+  
+  .thermal-right {
+    text-align: right !important;
   }
   
   /* Page break control */

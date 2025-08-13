@@ -144,11 +144,11 @@ export default function InvoiceGenerator() {
     try {
       // Create canvas from the invoice element
       const canvas = await html2canvas(invoiceRef.current, {
-        scale: 2,
+        scale: 3,
         useCORS: true,
         allowTaint: true,
         backgroundColor: '#ffffff',
-        width: invoiceRef.current.scrollWidth,
+        width: 302, // 80mm in pixels at 96dpi
         height: invoiceRef.current.scrollHeight,
       });
 
@@ -415,84 +415,84 @@ export default function InvoiceGenerator() {
         </div>
 
         {/* Right Column - Invoice Preview */}
-        <div ref={invoiceRef} className="bg-white rounded-xl shadow-lg border border-gray-200 invoice-container">
-          <div className="p-8">
+        <div ref={invoiceRef} className="bg-white rounded-xl shadow-lg border border-gray-200 invoice-container thermal-receipt">
+          <div className="p-4">
             
             {/* Invoice Header */}
-            <div className="text-center mb-8 border-b border-gray-200 pb-6">
-              <h1 className="text-3xl font-bold text-gray-800 mb-2">{companyInfo.name}</h1>
-              <p className="text-gray-600 mb-1">{companyInfo.address}</p>
-              <p className="text-gray-600 mb-1">Tel: {companyInfo.phone}</p>
+            <div className="text-center mb-4 border-b border-gray-400 pb-3">
+              <h1 className="text-lg font-bold text-gray-800 mb-1">{companyInfo.name}</h1>
+              <p className="text-xs text-gray-600 mb-0.5">{companyInfo.address}</p>
+              <p className="text-xs text-gray-600 mb-0.5">Tel: {companyInfo.phone}</p>
               {companyInfo.website && (
-                <p className="text-gray-600">Visit us: {companyInfo.website}</p>
+                <p className="text-xs text-gray-600">Visit us: {companyInfo.website}</p>
               )}
             </div>
 
             {/* Invoice Meta Information */}
-            <div className="flex justify-between items-center mb-6 text-sm">
-              <div>
-                <p className="text-gray-600">Date: <span className="font-medium text-gray-800">{invoiceDate}</span></p>
+            <div className="mb-3 text-xs border-b border-gray-300 pb-2">
+              <div className="flex justify-between">
+                <span>Date: {invoiceDate}</span>
               </div>
-              <div>
-                <p className="text-gray-600">Invoice #: <span className="font-medium text-gray-800">{invoiceNumber}</span></p>
+              <div className="flex justify-between">
+                <span>Invoice #: {invoiceNumber}</span>
               </div>
             </div>
 
             {/* Items Table */}
-            <div className="mb-8">
+            <div className="mb-4">
               {items.length > 0 ? (
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b-2 border-gray-300">
-                      <th className="text-left py-3 text-gray-700 font-semibold">Item</th>
-                      <th className="text-right py-3 text-gray-700 font-semibold w-20">Qty</th>
-                      <th className="text-right py-3 text-gray-700 font-semibold w-24">Price</th>
-                      <th className="text-right py-3 text-gray-700 font-semibold w-24">Total</th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                <div className="text-xs">
+                  <div className="border-b border-gray-400 pb-1 mb-2">
+                    <div className="flex justify-between font-bold">
+                      <span className="w-1/2">Item</span>
+                      <span className="w-1/6 text-center">Qty</span>
+                      <span className="w-1/6 text-right">Price</span>
+                      <span className="w-1/6 text-right">Total</span>
+                    </div>
+                  </div>
+                  <div className="space-y-1">
                     {items.map((item) => (
-                      <tr key={item.id} className="border-b border-gray-200">
-                        <td className="py-3 text-gray-800">{item.name}</td>
-                        <td className="py-3 text-right text-gray-600">{item.quantity}</td>
-                        <td className="py-3 text-right text-gray-600">${item.price.toFixed(2)}</td>
-                        <td className="py-3 text-right font-medium text-gray-800">${item.lineTotal.toFixed(2)}</td>
-                      </tr>
+                      <div key={item.id} className="border-b border-gray-200 pb-1">
+                        <div className="flex justify-between items-center">
+                          <span className="w-1/2 text-gray-800 text-xs break-words pr-1">{item.name}</span>
+                          <span className="w-1/6 text-center text-gray-600">{item.quantity}</span>
+                          <span className="w-1/6 text-right text-gray-600">${item.price.toFixed(2)}</span>
+                          <span className="w-1/6 text-right font-medium text-gray-800">${item.lineTotal.toFixed(2)}</span>
+                        </div>
+                      </div>
                     ))}
-                  </tbody>
-                </table>
+                  </div>
+                </div>
               ) : (
-                <div className="text-center py-12 text-gray-500">
-                  <Receipt className="mx-auto h-16 w-16 mb-4 text-gray-300" />
-                  <p className="text-lg">No items added yet</p>
-                  <p className="text-sm">Add items using the form on the left</p>
+                <div className="text-center py-6 text-gray-500">
+                  <Receipt className="mx-auto h-8 w-8 mb-2 text-gray-300" />
+                  <p className="text-xs">No items added yet</p>
+                  <p className="text-xs">Add items using the form</p>
                 </div>
               )}
             </div>
 
             {/* Invoice Totals */}
-            <div className="border-t-2 border-gray-300 pt-4">
-              <div className="flex justify-end">
-                <div className="w-64 space-y-2">
-                  <div className="flex justify-between items-center py-2">
-                    <span className="text-gray-700 font-medium">Subtotal</span>
-                    <span className="text-gray-800 font-medium">${subtotal.toFixed(2)}</span>
-                  </div>
-                  <div className="flex justify-between items-center py-2">
-                    <span className="text-gray-700 font-medium">Tax ({companyInfo.taxRate}%)</span>
-                    <span className="text-gray-800 font-medium">${tax.toFixed(2)}</span>
-                  </div>
-                  <div className="flex justify-between items-center py-3 border-t border-gray-300">
-                    <span className="text-xl font-bold text-gray-800">Total</span>
-                    <span className="text-xl font-bold text-gray-800">${total.toFixed(2)}</span>
-                  </div>
+            <div className="border-t border-gray-400 pt-2 mt-3">
+              <div className="space-y-1 text-xs">
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-700 font-medium">Subtotal</span>
+                  <span className="text-gray-800 font-medium">${subtotal.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-700 font-medium">Tax ({companyInfo.taxRate}%)</span>
+                  <span className="text-gray-800 font-medium">${tax.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between items-center py-1 border-t border-gray-300 mt-1">
+                  <span className="text-sm font-bold text-gray-800">Total</span>
+                  <span className="text-sm font-bold text-gray-800">${total.toFixed(2)}</span>
                 </div>
               </div>
             </div>
 
             {/* Thank You Message */}
-            <div className="text-center mt-8 pt-6 border-t border-gray-200">
-              <p className="text-gray-700 font-medium text-lg">Thank you for shopping with us!</p>
+            <div className="text-center mt-4 pt-3 border-t border-gray-300">
+              <p className="text-gray-700 font-medium text-xs">Thank you for shopping with us!</p>
             </div>
           </div>
         </div>
