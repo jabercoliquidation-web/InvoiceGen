@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -7,8 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Building, Plus, Printer, Trash2, Receipt, File } from "lucide-react";
+import { Building, Plus, Printer, Trash2, Receipt, File, Download } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import html2canvas from "html2canvas";
 
 // Form schemas
 const companyInfoSchema = z.object({
@@ -36,6 +37,7 @@ export default function InvoiceGenerator() {
   const [items, setItems] = useState<InvoiceItem[]>([]);
   const [invoiceDate, setInvoiceDate] = useState<string>("");
   const [invoiceNumber, setInvoiceNumber] = useState<string>("");
+  const invoiceRef = useRef<HTMLDivElement>(null);
 
   // Company info form
   const companyForm = useForm<CompanyInfo>({
@@ -120,6 +122,69 @@ export default function InvoiceGenerator() {
       title: "Printing Invoice",
       description: "Print dialog has been opened. Please select your printer.",
     });
+  };
+
+  const downloadPDF = async () => {
+    if (items.length === 0) {
+      toast({
+        title: "Cannot save PDF",
+        description: "Please add at least one item before saving as PDF.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!invoiceRef.current) return;
+
+    toast({
+      title: "Generating PDF",
+      description: "Please wait while we create your PDF...",
+    });
+
+    try {
+      // Create canvas from the invoice element
+      const canvas = await html2canvas(invoiceRef.current, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: '#ffffff',
+        width: invoiceRef.current.scrollWidth,
+        height: invoiceRef.current.scrollHeight,
+      });
+
+      // Convert canvas to blob
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+
+        // Create a link to download as PDF
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        
+        link.href = url;
+        link.download = `invoice-${invoiceNumber}-${invoiceDate.split(' ')[0]}.png`;
+        
+        // Trigger download
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        // Clean up
+        URL.revokeObjectURL(url);
+
+        toast({
+          title: "Invoice Downloaded",
+          description: "Invoice has been saved as an image file to your downloads.",
+        });
+      }, 'image/png', 1.0);
+      
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      toast({
+        title: "Error",
+        description: "Failed to generate PDF. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
@@ -320,7 +385,7 @@ export default function InvoiceGenerator() {
                 <Receipt className="mr-2 text-primary h-6 w-6" />
                 Invoice Actions
               </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Button 
                   onClick={printInvoice} 
                   className="bg-success hover:bg-green-600 text-lg py-3"
@@ -329,20 +394,28 @@ export default function InvoiceGenerator() {
                   <Printer className="mr-2 h-5 w-5" />
                   Print Invoice
                 </Button>
+                <Button 
+                  onClick={downloadPDF} 
+                  className="bg-blue-600 hover:bg-blue-700 text-lg py-3"
+                  size="lg"
+                >
+                  <Download className="mr-2 h-5 w-5" />
+                  Save as PDF
+                </Button>
                 <Button onClick={clearInvoice} variant="destructive" size="lg" className="text-lg py-3">
                   <Trash2 className="mr-2 h-5 w-5" />
                   Clear All
                 </Button>
               </div>
               <div className="mt-4 text-sm text-gray-600 text-center">
-                <p>Tip: Add items first, then click "Print Invoice" to open print dialog</p>
+                <p>Tip: Add items first, then use Print or Save as PDF options</p>
               </div>
             </CardContent>
           </Card>
         </div>
 
         {/* Right Column - Invoice Preview */}
-        <div className="bg-white rounded-xl shadow-lg border border-gray-200 invoice-container">
+        <div ref={invoiceRef} className="bg-white rounded-xl shadow-lg border border-gray-200 invoice-container">
           <div className="p-8">
             
             {/* Invoice Header */}
